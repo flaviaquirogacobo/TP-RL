@@ -188,10 +188,10 @@ La dificultad central del RL offline es que **no se puede preguntar "¿qué hubi
 
 | Elemento | En este TP |
 |---|---|
-| Estado s_t | lo observado hasta t: grupo (si es visible), ítems mostrados y ratings revelados, y el paso t |
-| Acción a_t | el ítem que se muestra, entre los que todavía no se mostraron |
-| Recompensa r_t | el rating que el usuario le da a a_t |
-| Transición | se agrega (a_t, r_t) al historial |
+| Estado $s_t $| lo observado hasta t: grupo (si es visible), ítems mostrados y ratings revelados, y el paso t |
+| Acción $a_t $| el ítem que se muestra, entre los que todavía no se mostraron |
+| Recompensa $r_t$ | el rating que el usuario le da a $a_t$ |
+| Transición | se agrega ($a_t$, $r_t$) al historial |
 | Horizonte | 20 pasos; el último es terminal |
 | Descuento γ | a elegir; el retorno evaluado es la suma sin descontar |
 
@@ -201,20 +201,20 @@ El estado no es "el usuario", porque el usuario no es observable. Es **lo que la
 
 El retorno pendiente desde t es la suma de lo que falta obtener:
 
-```
+$$
 R̂_t = r_t + r_{t+1} + … + r_{T−1}
-```
+$$
 
 Ejemplo con un episodio de 4 pasos:
 
-| t | a_t | r_t | R̂_t |
+| $t$ | $a_t$ | $r_t $| $R̂_t$ |
 |---:|---|---:|---:|
 | 0 | ítem 17 | 4 | 4 + 2 + 5 + 3 = 14 |
 | 1 | ítem 302 | 2 | 2 + 5 + 3 = 10 |
 | 2 | ítem 45 | 5 | 5 + 3 = 8 |
 | 3 | ítem 9 | 3 | 3 |
 
-R̂ baja paso a paso exactamente en el rating recibido: R̂_{t+1} = R̂_t − r_t.
+R̂ baja paso a paso exactamente en el rating recibido: $R̂_{t+1} = R̂_t − r_t$.
 
 ```python
 from protocolo.datos import make_episodes
@@ -224,7 +224,7 @@ print(ep.items.shape, ep.ratings.shape, ep.groups.shape)   # (N, 20) (N, 20) (N,
 rtg = ep.returns_to_go()                                   # (N, 20); rtg[:, 0] = retorno del episodio
 ```
 
-Un usuario con 112 ítems aporta 5 episodios de 20 y descarta los 12 sobrantes. R̂ se calcula **dentro de cada episodio**, no sobre toda la trayectoria del usuario. Así su escala, entre 20 y 100, coincide con la de una sesión evaluada. Si se calculara sobre 112 ítems, R̂_0 rondaría 360 y el modelo nunca vería en entrenamiento valores como los que se le piden al evaluar.
+Un usuario con 112 ítems aporta 5 episodios de 20 y descarta los 12 sobrantes. $R̂$ se calcula **dentro de cada episodio**, no sobre toda la trayectoria del usuario. Así su escala, entre 20 y 100, coincide con la de una sesión evaluada. Si se calculara sobre 112 ítems, $R̂_0$ rondaría 360 y el modelo nunca vería en entrenamiento valores como los que se le piden al evaluar.
 
 ### 2.4 Descuento y horizonte
 
